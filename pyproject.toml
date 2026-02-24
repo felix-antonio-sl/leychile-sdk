@@ -18,12 +18,23 @@ dependencies = [
 nlp = [
     "openai>=1.0",
 ]
+mcp = [
+    "mcp>=1.0",
+]
+all = [
+    "openai>=1.0",
+    "mcp>=1.0",
+]
 dev = [
     "pytest>=8.0",
     "pytest-httpx>=0.30",
     "ruff>=0.5",
     "openai>=1.0",
+    "mcp>=1.0",
 ]
+
+[project.scripts]
+leychile = "leychile.__main__:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
