@@ -47,6 +47,24 @@ class SearchResult(BaseModel):
     id: str | None = None
 
 
+class SearchHit(BaseModel):
+    """Resultado de búsqueda de norma (SPARQL con leychileCode)."""
+
+    norma_id: int
+    titulo: str
+    fecha_publicacion: date | None = None
+
+
+class QueryResult(BaseModel):
+    """Resultado de una consulta en lenguaje natural."""
+
+    pregunta: str
+    keywords: list[str] = []
+    searches: list[str] = []
+    hits: list[SearchHit] = []
+    normas: list[Norma] = []
+
+
 class Norma(BaseModel):
     """Norma jurídica chilena completa."""
 

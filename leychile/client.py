@@ -8,8 +8,9 @@ import httpx
 
 from leychile.cache import NormaCache
 from leychile.exceptions import NormaNotFound, ServiceError
-from leychile.models import Norma, SearchResult
+from leychile.models import Norma, QueryResult, SearchResult
 from leychile.parser import parse_norma_xml
+from leychile.query import execute_query
 from leychile.sparql import SparqlClient
 
 BASE_URL = "https://www.leychile.cl/Consulta/obtxml"
@@ -34,6 +35,8 @@ class LeychileClient:
         cache_ttl: int = 86400,
         cache_dir: Path | None = None,
         timeout: float = 30.0,
+        openai_api_key: str | None = None,
+        openai_model: str = "gpt-4o-mini",
     ):
         self._http = httpx.Client(
             headers={"User-Agent": USER_AGENT},
@@ -42,6 +45,8 @@ class LeychileClient:
         )
         self._cache = NormaCache(cache_dir=cache_dir, ttl=cache_ttl)
         self._sparql = SparqlClient(self._http)
+        self._openai_api_key = openai_api_key
+        self._openai_model = openai_model
 
     def get_norma(
         self,
@@ -88,6 +93,31 @@ class LeychileClient:
     def sparql_query(self, query: str) -> list[dict]:
         """Ejecuta una consulta SPARQL arbitraria."""
         return self._sparql.query(query)
+
+    def query(
+        self,
+        pregunta: str,
+        max_results: int = 3,
+        max_hits: int = 15,
+    ) -> QueryResult:
+        """Consulta en lenguaje natural. Busca normas relevantes en BCN.
+
+        Args:
+            pregunta: Pregunta en lenguaje natural en español.
+            max_results: Cuántas normas recuperar completas (con artículos).
+            max_hits: Máximo de resultados de búsqueda SPARQL.
+
+        Returns:
+            QueryResult con hits (búsqueda) y normas (recuperadas completas).
+        """
+        return execute_query(
+            pregunta=pregunta,
+            http_client=self._http,
+            api_key=self._openai_api_key,
+            model=self._openai_model,
+            max_results=max_results,
+            max_hits=max_hits,
+        )
 
     def clear_cache(self) -> None:
         """Limpia la caché de normas."""
